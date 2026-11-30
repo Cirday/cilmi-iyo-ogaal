@@ -1,4 +1,4 @@
-# Suuqa, hagaha dejinta
+# Cilmi iyo Ogaal, hagaha dejinta
 
 Bog bilaash ah oo aad alaabta iibka ah ku soo bandhigto. Qof walba oo link-ga haysta wuu arkayaa (account looma baahna). Adiga oo keliya ayaa wax ku dari kara, beddeli kara, ama calaamadin kara "La iibiyay".
 

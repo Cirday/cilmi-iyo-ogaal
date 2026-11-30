@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Suuqa</title>
+<title>Cilmi iyo Ogaal</title>
 <meta name="description" content="Alaabta iibka ah: sawirro, qiimo iyo waxa weli yaal.">
-<meta property="og:title" content="Suuqa">
+<meta property="og:title" content="Cilmi iyo Ogaal">
 <meta property="og:description" content="Eeg alaabta iibka ah iyo waxa cusub.">
 <meta name="theme-color" content="#0e6b55">
 <style>
@@ -87,7 +87,7 @@ textarea{min-height:90px;resize:vertical}
 <body>
 <header>
   <div class="wrap">
-    <h1 id="storeName">Suuqa</h1>
+    <h1 id="storeName">Cilmi iyo Ogaal</h1>
     <p id="storeAbout"></p>
     <div class="contact" id="contact"></div>
   </div>
@@ -211,7 +211,7 @@ async function branch() {
   if (!S.branch) S.branch = (await gh("")).default_branch || "main";
   return S.branch;
 }
-function blank() { return { settings: { name: "Suuqa", about: "", phone: "", facebook: "" }, items: [] }; }
+function blank() { return { settings: { name: "Cilmi iyo Ogaal", about: "", phone: "", facebook: "" }, items: [] }; }
 function normalize(d) {
   d = d && typeof d === "object" ? d : blank();
   d.settings = d.settings && typeof d.settings === "object" ? d.settings : {};
@@ -301,7 +301,7 @@ function waLink(it) {
 /* ---------- sawirid ---------- */
 function renderHead() {
   const s = S.data.settings;
-  const name = s.name || "Suuqa";
+  const name = s.name || "Cilmi iyo Ogaal";
   $("storeName").textContent = name; document.title = name;
   $("storeAbout").textContent = s.about || "";
   const c = $("contact"); c.replaceChildren();
