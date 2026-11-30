@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Suuqa</title>
+<meta name="description" content="Alaabta iibka ah: sawirro, qiimo iyo waxa weli yaal.">
+<meta property="og:title" content="Suuqa">
+<meta property="og:description" content="Eeg alaabta iibka ah iyo waxa cusub.">
+<meta name="theme-color" content="#0e6b55">
+<style>
+:root{--ac:#0e6b55;--ac2:#e9f4f0;--ink:#1d2421;--mut:#6b7671;--bg:#f6f5f1;--card:#fff;--line:#e3e1da;--sold:#b3261e;--new:#d97706;--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px}
+header{background:var(--ac);color:#fff;padding:22px 0 18px}
+header h1{margin:0;font-size:1.6rem;letter-spacing:.2px}
+header p{margin:6px 0 0;opacity:.9;font-size:.95rem;white-space:pre-line}
+.contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.contact a{color:#fff;text-decoration:none;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:999px;font-size:.9rem}
+.adminbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff8e6;border:1px solid #f1dca4;border-radius:var(--r);padding:10px;margin:14px 0 0}
+.adminbar b{margin-right:auto;font-size:.9rem}
+.tools{margin:14px 0 8px}
+.tools input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);font-size:1rem;background:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:.92rem;cursor:pointer}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding-bottom:40px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:1/1;background:#ecebe6;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:.85rem}
+.badge{position:absolute;top:8px;left:8px;background:var(--new);color:#fff;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px}
+.count{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;padding:2px 7px;border-radius:999px}
+.card.sold .ph img{filter:grayscale(.85) brightness(.9)}
+.ribbon{position:absolute;inset:auto 0 42% 0;text-align:center;background:var(--sold);color:#fff;font-weight:800;letter-spacing:1px;padding:6px 0;font-size:.85rem;transform:rotate(-8deg)}
+.info{padding:10px 11px 12px;cursor:pointer;flex:1}
+.info h3{margin:0;font-size:.98rem;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.price{color:var(--ac);font-weight:700;margin-top:4px}
+.card.sold .price{color:var(--mut);text-decoration:line-through}
+.when{color:var(--mut);font-size:.78rem;margin-top:3px}
+.acts{display:flex;border-top:1px solid var(--line)}
+.acts button{flex:1;border:0;background:#fff;padding:10px 4px;font-size:.82rem;cursor:pointer;color:var(--ink)}
+.acts button+button{border-left:1px solid var(--line)}
+.acts .sell{color:var(--sold);font-weight:700}
+.acts .back{color:var(--ac);font-weight:700}
+.btn{border:0;background:var(--ac);color:#fff;padding:10px 16px;border-radius:10px;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--sold)}
+.btn.wa{background:#1fa855}
+.btn:disabled{opacity:.6}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 10px}
+footer{text-align:center;padding:10px 0 30px}
+footer button{border:0;background:none;color:#b9b6ad;font-size:1.1rem;cursor:pointer}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,25,22,.55)}
+.dlg{padding:18px;overflow:auto;max-height:92vh}
+.dlg h2{margin:0 0 12px;font-size:1.2rem}
+.x{float:right;border:0;background:#f0efea;width:34px;height:34px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px 12px;padding:0 18px}
+.gal img{flex:none;width:100%;max-height:60vh;object-fit:contain;background:#f0efea;border-radius:12px;scroll-snap-align:center}
+.gal img:only-child{width:100%}
+.dprice{font-size:1.25rem;font-weight:800;color:var(--ac)}
+.desc{white-space:pre-wrap;line-height:1.5;margin:10px 0}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.pill.ok{background:var(--ac2);color:var(--ac)}
+.pill.no{background:#fde8e6;color:var(--sold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+label{display:block;font-size:.88rem;color:var(--mut);margin:12px 0 5px}
+input[type=text],input[type=password],input[type=tel],input[type=url],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs div{position:relative;width:76px;height:76px}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--sold);color:#fff;cursor:pointer;font-size:.8rem}
+.pick{display:block;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;margin-top:4px}
+.pick input{display:none}
+.hint{font-size:.8rem;color:var(--mut);margin-top:6px;line-height:1.45}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#222;color:#fff;padding:11px 16px;border-radius:12px;font-size:.92rem;transition:transform .25s;z-index:50;max-width:92vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--sold)}
+.loading{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1 id="storeName">Suuqa</h1>
+    <p id="storeAbout"></p>
+    <div class="contact" id="contact"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="adminbar" id="adminbar" hidden>
+    <b>Maamulka</b>
+    <button class="btn" id="addBtn">+ Ku dar alaab</button>
+    <button class="btn light" id="setBtn">Dejinta</button>
+    <button class="btn light" id="outBtn">Ka bax</button>
+  </div>
+  <div class="tools"><input id="q" type="search" placeholder="Raadi alaab..." autocomplete="off"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <section class="grid" id="grid"><div class="loading">Waa la soo rarayaa...</div></section>
+</main>
+
+<footer><button id="lockBtn" title="Maamulka" aria-label="Maamulka">⚙</button></footer>
+
+<!-- Faahfaahinta alaabta -->
+<dialog id="dView"><div class="dlg" id="viewBody"></div></dialog>
+
+<!-- Ku darid / wax ka beddel -->
+<dialog id="dItem"><form class="dlg" id="itemForm" method="dialog">
+  <button type="button" class="x" data-close>✕</button>
+  <h2 id="itemTitle">Alaab cusub</h2>
+  <label>Sawirrada</label>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="pick">📷 Dooro sawirro (hal ama dhowr)<input type="file" id="files" accept="image/*" multiple></label>
+  <label for="fTitle">Magaca alaabta *</label>
+  <input type="text" id="fTitle" required maxlength="120" placeholder="tusaale: Taleefan Samsung A54">
+  <label for="fPrice">Qiimaha</label>
+  <input type="text" id="fPrice" maxlength="40" placeholder="tusaale: 450 riyaal">
+  <label for="fDesc">Faahfaahin</label>
+  <textarea id="fDesc" maxlength="2000" placeholder="Xaaladda, cabbirka, meesha uu yaal..."></textarea>
+  <div class="row"><button class="btn" id="saveItem" type="submit">Kaydi</button><button class="btn light" type="button" data-close>Ka noqo</button></div>
+</form></dialog>
+
+<!-- Gelitaanka maamulka -->
+<dialog id="dLogin"><form class="dlg" id="loginForm" method="dialog">
+  <button type="button" class="x" data-close>✕</button>
+  <h2>Gal maamulka</h2>
+  <label for="lToken">Furaha GitHub (token)</label>
+  <input type="password" id="lToken" required autocomplete="off" placeholder="github_pat_...">
+  <div class="hint">Furahan waxaa lagu kaydinayaa taleefankan oo keliya. Ha u dirin qof kale.</div>
+  <label for="lOwner">Magaca account-ka GitHub</label>
+  <input type="text" id="lOwner" autocomplete="off">
+  <label for="lRepo">Magaca repo-ga</label>
+  <input type="text" id="lRepo" autocomplete="off">
+  <div class="row"><button class="btn" id="loginBtn" type="submit">Gal</button></div>
+</form></dialog>
+
+<!-- Dejinta bogga -->
+<dialog id="dSet"><form class="dlg" id="setForm" method="dialog">
+  <button type="button" class="x" data-close>✕</button>
+  <h2>Dejinta bogga</h2>
+  <label for="sName">Magaca bogga / dukaanka</label>
+  <input type="text" id="sName" maxlength="60">
+  <label for="sAbout">Qoraal gaaban (meesha, saacadaha, iwm)</label>
+  <textarea id="sAbout" maxlength="400"></textarea>
+  <label for="sPhone">Lambarka WhatsApp (oo leh koodhka dalka)</label>
+  <input type="tel" id="sPhone" maxlength="20" placeholder="tusaale: 9665xxxxxxxx">
+  <label for="sFb">Link-ga Facebook (group ama page)</label>
+  <input type="url" id="sFb" maxlength="300" placeholder="https://facebook.com/...">
+  <div class="row"><button class="btn" id="saveSet" type="submit">Kaydi</button><button class="btn light" type="button" data-close>Ka noqo</button></div>
+</form></dialog>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+const NEW_DAYS = 3;
+const S = { data: { settings: {}, items: [] }, tab: "avail", q: "", admin: false, previews: {}, branch: null, editing: null, keep: [], adds: [] };
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+/* ---------- kayd gudaha ---------- */
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem("suuq_" + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("suuq_" + k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem("suuq_" + k); } catch {} }
+};
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "on" + (err ? " err" : "");
+  clearTimeout(tt); tt = setTimeout(() => t.className = err ? "err" : "", err ? 5000 : 2600);
+}
+
+/* ---------- repo ---------- */
+function guessRepo() {
+  const h = location.hostname;
+  if (h.endsWith(".github.io")) {
+    const owner = h.split(".")[0];
+    const seg = location.pathname.split("/").filter(Boolean)[0];
+    return { owner, repo: seg && !seg.includes(".") ? seg : h };
+  }
+  return { owner: "", repo: "" };
+}
+function repo() { return store.get("repo") || guessRepo(); }
+
+/* ---------- GitHub API ---------- */
+async function gh(path, opts = {}) {
+  const R = repo(), token = store.get("token");
+  const headers = { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token };
+  if (opts.body) headers["Content-Type"] = "application/json";
+  const r = await fetch("https://api.github.com/repos/" + encodeURIComponent(R.owner) + "/" + encodeURIComponent(R.repo) + path, { ...opts, headers, cache: "no-store" });
+  if (!r.ok) {
+    const e = new Error("GitHub " + r.status); e.status = r.status;
+    try { e.detail = (await r.json()).message; } catch {}
+    throw e;
+  }
+  return r.status === 204 ? null : r.json();
+}
+const b64e = s => { const b = new TextEncoder().encode(s); let bin = ""; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
+const b64d = s => { const bin = atob(s.replace(/\s/g, "")); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); };
+
+async function branch() {
+  if (!S.branch) S.branch = (await gh("")).default_branch || "main";
+  return S.branch;
+}
+function blank() { return { settings: { name: "Suuqa", about: "", phone: "", facebook: "" }, items: [] }; }
+function normalize(d) {
+  d = d && typeof d === "object" ? d : blank();
+  d.settings = d.settings && typeof d.settings === "object" ? d.settings : {};
+  d.items = Array.isArray(d.items) ? d.items : [];
+  return d;
+}
+async function readRemote() {
+  const br = await branch();
+  try {
+    const j = await gh("/contents/items.json?ref=" + encodeURIComponent(br));
+    return { data: normalize(JSON.parse(b64d(j.content))), sha: j.sha };
+  } catch (e) {
+    if (e.status === 404) return { data: blank(), sha: null };
+    throw e;
+  }
+}
+let queue = Promise.resolve();
+function mutate(fn, msg) {
+  const run = async () => {
+    const br = await branch();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data, sha } = await readRemote();
+      fn(data);
+      const body = { message: msg, content: b64e(JSON.stringify(data, null, 1)), branch: br };
+      if (sha) body.sha = sha;
+      try {
+        await gh("/contents/items.json", { method: "PUT", body: JSON.stringify(body) });
+        S.data = data; render(); return;
+      } catch (e) {
+        if ((e.status === 409 || e.status === 422) && attempt < 2) continue;
+        throw e;
+      }
+    }
+  };
+  const p = queue.then(run, run);
+  queue = p.catch(() => {});
+  return p;
+}
+async function putImage(path, dataUrl) {
+  await gh("/contents/" + path, { method: "PUT", body: JSON.stringify({ message: "Sawir: " + path, content: dataUrl.split(",")[1], branch: await branch() }) });
+}
+async function removeFile(path) {
+  try {
+    const br = await branch();
+    const j = await gh("/contents/" + path + "?ref=" + encodeURIComponent(br));
+    await gh("/contents/" + path, { method: "DELETE", body: JSON.stringify({ message: "Tirtir: " + path, sha: j.sha, branch: br }) });
+  } catch {}
+}
+
+/* ---------- sawir yareyn ---------- */
+function compress(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const M = 1280; let w = img.naturalWidth, h = img.naturalHeight;
+      const k = Math.min(1, M / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Sawirkan lama akhrin karo")); };
+    img.src = url;
+  });
+}
+
+/* ---------- caawiyeyaal ---------- */
+const isSold = it => it.status === "sold";
+const isNew = it => !isSold(it) && Date.now() - (it.created || 0) < NEW_DAYS * 864e5;
+const src = p => S.previews[p] || p;
+function ago(t) {
+  if (!t) return "";
+  const d = Math.floor((Date.now() - t) / 864e5);
+  if (d <= 0) return "Maanta";
+  if (d === 1) return "Shalay";
+  if (d < 30) return d + " maalmood ka hor";
+  const m = Math.floor(d / 30);
+  return m === 1 ? "Bil ka hor" : m + " bilood ka hor";
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function waLink(it) {
+  const p = (S.data.settings.phone || "").replace(/\D/g, "");
+  if (!p) return null;
+  const txt = "Asc, waxaan xiiseynayaa: " + it.title + (it.price ? " (" + it.price + ")" : "") + ". Weli ma yaal?";
+  return "https://wa.me/" + p + "?text=" + encodeURIComponent(txt);
+}
+
+/* ---------- sawirid ---------- */
+function renderHead() {
+  const s = S.data.settings;
+  const name = s.name || "Suuqa";
+  $("storeName").textContent = name; document.title = name;
+  $("storeAbout").textContent = s.about || "";
+  const c = $("contact"); c.replaceChildren();
+  const p = (s.phone || "").replace(/\D/g, "");
+  if (p) {
+    const a = el("a", null, "💬 WhatsApp"); a.href = "https://wa.me/" + p; a.target = "_blank"; a.rel = "noopener"; c.append(a);
+    const t = el("a", null, "📞 Wac"); t.href = "tel:+" + p; c.append(t);
+  }
+  if (/^https:\/\//.test(s.facebook || "")) { const f = el("a", null, "Facebook"); f.href = s.facebook; f.target = "_blank"; f.rel = "noopener"; c.append(f); }
+}
+function renderTabs() {
+  const it = S.data.items;
+  const n = { avail: it.filter(x => !isSold(x)).length, fresh: it.filter(isNew).length, sold: it.filter(isSold).length, all: it.length };
+  const tabs = [["avail", "Diyaar ah"], ["fresh", "Cusub"], ["sold", "La iibiyay"], ["all", "Dhammaan"]];
+  const nav = $("tabs"); nav.replaceChildren();
+  for (const [k, label] of tabs) {
+    const b = el("button", S.tab === k ? "on" : "", label + " (" + n[k] + ")");
+    b.onclick = () => { S.tab = k; render(); };
+    nav.append(b);
+  }
+}
+function visible() {
+  const q = S.q.trim().toLowerCase();
+  let list = S.data.items.filter(it => {
+    if (S.tab === "avail" && isSold(it)) return false;
+    if (S.tab === "fresh" && !isNew(it)) return false;
+    if (S.tab === "sold" && !isSold(it)) return false;
+    if (q && !((it.title || "") + " " + (it.desc || "") + " " + (it.price || "")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  return list.sort((a, b) => (isSold(a) - isSold(b)) || (S.tab === "sold" ? (b.soldAt || 0) - (a.soldAt || 0) : (b.created || 0) - (a.created || 0)));
+}
+function render() {
+  renderHead(); renderTabs();
+  const g = $("grid"); g.replaceChildren();
+  const list = visible();
+  if (!list.length) {
+    const msg = S.data.items.length ? "Wax halkan ku jira ma jiraan." : (S.admin ? "Weli alaab ma jirto. Riix \"+ Ku dar alaab\"." : "Weli alaab lama soo gelin.");
+    g.append(el("div", "empty", msg)); return;
+  }
+  for (const it of list) g.append(card(it));
+}
+function card(it) {
+  const c = el("article", "card" + (isSold(it) ? " sold" : ""));
+  const ph = el("div", "ph");
+  const imgs = it.images || [];
+  if (imgs.length) { const im = el("img"); im.loading = "lazy"; im.alt = it.title || ""; im.src = src(imgs[0]); ph.append(im); }
+  else ph.append(el("div", "none", "Sawir ma leh"));
+  if (isNew(it)) ph.append(el("span", "badge", "CUSUB"));
+  if (imgs.length > 1) ph.append(el("span", "count", "📷 " + imgs.length));
+  if (isSold(it)) ph.append(el("div", "ribbon", "LA IIBIYAY"));
+  ph.onclick = () => openView(it);
+  const info = el("div", "info");
+  info.append(el("h3", null, it.title || ""));
+  if (it.price) info.append(el("div", "price", it.price));
+  info.append(el("div", "when", isSold(it) ? "La iibiyay " + ago(it.soldAt).toLowerCase() : ago(it.created)));
+  info.onclick = () => openView(it);
+  c.append(ph, info);
+  if (S.admin) {
+    const a = el("div", "acts");
+    const t = el("button", isSold(it) ? "back" : "sell", isSold(it) ? "↺ Soo celi" : "✓ La iibiyay");
+    t.onclick = () => toggleSold(it, t);
+    const e = el("button", null, "✎ Beddel"); e.onclick = () => openItem(it);
+    const d = el("button", null, "🗑"); d.onclick = () => delItem(it);
+    a.append(t, e, d); c.append(a);
+  }
+  return c;
+}
+function openView(it) {
+  const b = $("viewBody"); b.replaceChildren();
+  const x = el("button", "x", "✕"); x.onclick = () => $("dView").close(); b.append(x);
+  b.append(el("h2", null, it.title || ""));
+  const imgs = it.images || [];
+  if (imgs.length) { const gal = el("div", "gal"); for (const p of imgs) { const im = el("img"); im.src = src(p); im.alt = it.title || ""; gal.append(im); } b.append(gal); }
+  if (it.price) b.append(el("div", "dprice", it.price));
+  const st = el("div"); st.style.marginTop = "6px";
+  st.append(el("span", "pill " + (isSold(it) ? "no" : "ok"), isSold(it) ? "La iibiyay" : "Weli waa yaal"));
+  b.append(st);
+  if (it.desc) b.append(el("div", "desc", it.desc));
+  b.append(el("div", "when", "La soo geliyay: " + ago(it.created)));
+  const row = el("div", "row");
+  const w = waLink(it);
+  if (w && !isSold(it)) { const a = el("a", "btn wa", "💬 Ka dalbo WhatsApp"); a.href = w; a.target = "_blank"; a.rel = "noopener"; row.append(a); }
+  if (S.admin) {
+    const t = el("button", "btn " + (isSold(it) ? "" : "red"), isSold(it) ? "↺ Soo celi (weli waa yaal)" : "✓ Calaamadi: La iibiyay");
+    t.onclick = async () => { await toggleSold(it, t); $("dView").close(); };
+    const e = el("button", "btn light", "✎ Beddel"); e.onclick = () => { $("dView").close(); openItem(it); };
+    row.append(t, e);
+  }
+  if (row.children.length) b.append(row);
+  $("dView").showModal();
+}
+
+/* ---------- ficillada maamulka ---------- */
+async function toggleSold(it, btn) {
+  const sold = !isSold(it);
+  if (btn) btn.disabled = true;
+  try {
+    await mutate(d => { const x = d.items.find(i => i.id === it.id); if (x) { x.status = sold ? "sold" : "available"; x.soldAt = sold ? Date.now() : null; } },
+      (sold ? "La iibiyay: " : "Soo celi: ") + it.title);
+    toast(sold ? "Waa la calaamadiyay: La iibiyay ✓" : "Waa la soo celiyay");
+  } catch (e) { fail(e); }
+  if (btn) btn.disabled = false;
+}
+async function delItem(it) {
+  if (!confirm("Ma tirtirtaa \"" + it.title + "\"? Lama soo celin karo.")) return;
+  try {
+    await mutate(d => { d.items = d.items.filter(i => i.id !== it.id); }, "Tirtir: " + it.title);
+    for (const p of it.images || []) await removeFile(p);
+    toast("Waa la tirtiray");
+  } catch (e) { fail(e); }
+}
+function openItem(it) {
+  S.editing = it || null;
+  S.keep = it ? [...(it.images || [])] : [];
+  S.adds = [];
+  $("itemTitle").textContent = it ? "Wax ka beddel" : "Alaab cusub";
+  $("fTitle").value = it ? it.title || "" : "";
+  $("fPrice").value = it ? it.price || "" : "";
+  $("fDesc").value = it ? it.desc || "" : "";
+  $("files").value = "";
+  drawThumbs();
+  $("dItem").showModal();
+}
+function drawThumbs() {
+  const t = $("thumbs"); t.replaceChildren();
+  S.keep.forEach((p, i) => t.append(thumb(src(p), () => { S.keep.splice(i, 1); drawThumbs(); })));
+  S.adds.forEach((u, i) => t.append(thumb(u, () => { S.adds.splice(i, 1); drawThumbs(); })));
+}
+function thumb(u, rm) { const d = el("div"), im = el("img"), b = el("button", null, "✕"); im.src = u; b.type = "button"; b.onclick = rm; d.append(im, b); return d; }
+$("files").onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = "";
+  for (const f of fs) {
+    if (S.keep.length + S.adds.length >= 8) { toast("Ugu badnaan 8 sawir", true); break; }
+    try { S.adds.push(await compress(f)); } catch (er) { toast(er.message, true); }
+  }
+  drawThumbs();
+};
+$("itemForm").onsubmit = async e => {
+  e.preventDefault();
+  const title = $("fTitle").value.trim();
+  if (!title) return;
+  const btn = $("saveItem"); btn.disabled = true;
+  const it = S.editing, id = it ? it.id : uid();
+  try {
+    const newPaths = [];
+    for (let i = 0; i < S.adds.length; i++) {
+      btn.textContent = "Sawirka " + (i + 1) + "/" + S.adds.length + " ayaa la dirayaa...";
+      const p = "images/" + id + "-" + uid() + ".jpg";
+      await putImage(p, S.adds[i]);
+      S.previews[p] = S.adds[i]; newPaths.push(p);
+    }
+    btn.textContent = "Waa la kaydinayaa...";
+    const images = [...S.keep, ...newPaths];
+    const removed = it ? (it.images || []).filter(p => !S.keep.includes(p)) : [];
+    const fields = { title, price: $("fPrice").value.trim(), desc: $("fDesc").value.trim(), images };
+    await mutate(d => {
+      const x = d.items.find(i => i.id === id);
+      if (x) Object.assign(x, fields);
+      else d.items.push({ id, ...fields, status: "available", created: Date.now(), soldAt: null });
+    }, (it ? "Beddel: " : "Cusub: ") + title);
+    for (const p of removed) await removeFile(p);
+    $("dItem").close();
+    if (!it) { S.tab = "avail"; render(); }
+    toast(it ? "Waa la beddelay ✓" : "Waa la soo geliyay ✓  Dadka waxay arki doonaan 1, 2 daqiiqo gudahood");
+  } catch (er) { fail(er); }
+  btn.disabled = false; btn.textContent = "Kaydi";
+};
+function openSet() {
+  const s = S.data.settings;
+  $("sName").value = s.name || ""; $("sAbout").value = s.about || ""; $("sPhone").value = s.phone || ""; $("sFb").value = s.facebook || "";
+  $("dSet").showModal();
+}
+$("setForm").onsubmit = async e => {
+  e.preventDefault();
+  const btn = $("saveSet"); btn.disabled = true;
+  const v = { name: $("sName").value.trim(), about: $("sAbout").value.trim(), phone: $("sPhone").value.replace(/[^\d+]/g, ""), facebook: $("sFb").value.trim() };
+  try { await mutate(d => { d.settings = { ...d.settings, ...v }; }, "Dejinta bogga"); $("dSet").close(); toast("Waa la kaydiyay ✓"); }
+  catch (er) { fail(er); }
+  btn.disabled = false;
+};
+function fail(e) {
+  console.error(e);
+  let m = "Khalad ayaa dhacay. Hubi internetka oo isku day mar kale.";
+  if (e.status === 401) m = "Furaha (token) ma shaqaynayo ama wuu dhacay. Ka bax oo mar kale gal.";
+  else if (e.status === 403) m = "Furahan ma laha ogolaansho qoris. Hubi in \"Contents: Read and write\" la siiyay.";
+  else if (e.status === 404) m = "Repo-ga lama helin. Hubi magaca account-ka iyo repo-ga.";
+  toast(m, true);
+}
+
+/* ---------- gelitaan ---------- */
+function openLogin() {
+  const R = repo(); $("lOwner").value = R.owner; $("lRepo").value = R.repo; $("lToken").value = "";
+  $("dLogin").showModal();
+}
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const btn = $("loginBtn"); btn.disabled = true; btn.textContent = "Waa la hubinayaa...";
+  const token = $("lToken").value.trim(), owner = $("lOwner").value.trim(), rp = $("lRepo").value.trim();
+  store.set("token", token); store.set("repo", { owner, repo: rp }); S.branch = null;
+  try {
+    const info = await gh("");
+    if (info.permissions && !info.permissions.push) { const er = new Error("no push"); er.status = 403; throw er; }
+    S.branch = info.default_branch || "main";
+    $("dLogin").close(); await enterAdmin(); toast("Ku soo dhowow maamulka ✓");
+  } catch (er) { store.del("token"); fail(er); }
+  btn.disabled = false; btn.textContent = "Gal";
+};
+async function enterAdmin() {
+  S.admin = true; $("adminbar").hidden = false; $("lockBtn").hidden = true;
+  try { S.data = (await readRemote()).data; } catch (e) { fail(e); }
+  render();
+}
+$("lockBtn").onclick = openLogin;
+$("addBtn").onclick = () => openItem(null);
+$("setBtn").onclick = openSet;
+$("outBtn").onclick = () => { if (!confirm("Ka bax maamulka taleefankan?")) return; store.del("token"); S.admin = false; $("adminbar").hidden = true; $("lockBtn").hidden = false; render(); };
+$("q").oninput = e => { S.q = e.target.value; render(); };
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+
+/* ---------- bilow ---------- */
+async function loadPublic() {
+  try {
+    const r = await fetch("items.json?_=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    S.data = normalize(await r.json());
+  } catch { S.data = blank(); }
+  render();
+}
+(async () => {
+  if (store.get("token")) { await enterAdmin(); }
+  else { await loadPublic(); if (location.hash === "#maamul") openLogin(); }
+  setInterval(() => { if (!S.admin && !document.hidden) loadPublic(); }, 120000);
+})();
+})();
+</script>
+</body>
+</html>
