@@ -4,18 +4,18 @@ Bog bilaash ah oo aad alaabta iibka ah ku soo bandhigto. Qof walba oo link-ga ha
 
 ## 1. Samee repo cusub (hal mar)
 1. Gal github.com, riix **New repository**.
-2. Magaca u bixi, tusaale: `suuq`. Dooro **Public**. Riix **Create repository**.
+2. Magaca u bixi, tusaale: `cilmi-iyo-ogaal`. Dooro **Public**. Riix **Create repository**.
 3. Riix **uploading an existing file**, kadibna soo jiid `index.html` iyo `items.json`. Riix **Commit changes**.
 
 ## 2. Shid bogga (GitHub Pages)
 1. Repo-ga gudihiisa: **Settings → Pages**.
 2. **Branch**: dooro `main` iyo `/ (root)`, riix **Save**.
 3. 1, 2 daqiiqo kadib bogga wuxuu ka furmayaa:
-   `https://MAGACAAGA.github.io/suuq/`
+   `https://MAGACAAGA.github.io/cilmi-iyo-ogaal/`
 
 ## 3. Samee furaha maamulka (token)
 1. GitHub: sawirkaaga (kor midig) → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. **Repository access**: *Only select repositories* → dooro `suuq` oo keliya.
+2. **Repository access**: *Only select repositories* → dooro `cilmi-iyo-ogaal` oo keliya.
 3. **Permissions → Repository permissions → Contents**: *Read and write*.
 4. Waqtiga dhicitaanka (expiration) dooro mid dheer, riix **Generate**, koobiyee furaha.
 
