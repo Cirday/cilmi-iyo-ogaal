@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fasalka Akhriska Carabiga | القراءة المصورة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--g:#0f766e;--g2:#e6f4f1;--ink:#1f2937;--mut:#6b7280;--bd:#d1d5db;--bg:#f8faf9;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl}
+button{font:inherit;border:1px solid var(--bd);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+button.pri{background:var(--g);color:#fff;border-color:var(--g)}
+button.on{background:var(--g2);border-color:var(--g);color:var(--g)}
+button.warn{background:#fef2f2;border-color:var(--red);color:var(--red)}
+input{font:inherit;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;width:100%}
+.hide{display:none!important}
+#join{max-width:420px;margin:6vh auto;padding:24px;background:#fff;border:1px solid var(--bd);border-radius:16px}
+#join h1{margin:0 0 4px;font-size:22px}
+#join .ar.t{font-size:28px;color:var(--g);margin:0 0 16px}
+#join label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+#join .row{display:flex;gap:8px;margin-top:10px}
+#join .or{text-align:center;color:var(--mut);margin:18px 0 4px;font-size:14px}
+#err{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
+#app{max-width:1100px;margin:0 auto;padding:10px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.bar .sp{flex:1}
+.code{font-weight:600;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+.grid{display:grid;grid-template-columns:1fr 280px;gap:10px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+#card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin-bottom:8px;min-height:70px}
+#card .empty{color:var(--mut);font-size:14px}
+.big{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.big .L{font-size:72px;line-height:1.1;color:var(--g)}
+.big .P{font-size:56px}
+.big .W{font-size:34px}
+.forms{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:30px;border:1px solid var(--bd);border-radius:10px;padding:2px 14px;background:#fff;cursor:pointer;min-width:58px;text-align:center}
+.chip small{display:block;font-family:system-ui;font-size:11px;color:var(--mut);direction:ltr}
+#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.dot{width:30px;height:30px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px var(--bd)}
+.dot.sel{box-shadow:0 0 0 3px var(--g)}
+#txt{width:180px}
+#board{position:relative;width:100%;aspect-ratio:4/3;background-color:#fffef8;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,#cfe3f5 47px,#cfe3f5 48px);border:1px solid var(--bd);border-radius:14px;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#lockmsg{position:absolute;left:8px;bottom:8px;background:#fff8;font-size:13px;padding:4px 8px;border-radius:8px;color:var(--mut)}
+.panel{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:10px}
+.panel h3{margin:0 0 8px;font-size:15px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button{flex:1;padding:6px;font-size:13px}
+.letters{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;direction:rtl}
+.letters button{font-family:"Noto Naskh Arabic",serif;font-size:24px;padding:2px 0}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+#people div{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid #f0f0f0;font-size:14px}
+#chatlog{height:150px;overflow:auto;font-size:14px;border:1px solid #f0f0f0;border-radius:8px;padding:6px;margin-bottom:6px}
+#chatlog p{margin:0 0 4px}
+#chatlog b{color:var(--g)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div id="join">
+  <h1>Fasalka Akhriska Carabiga</h1>
+  <div class="ar t">القراءة المصورة</div>
+  <label for="nm">Magacaaga</label>
+  <input id="nm" placeholder="Tusaale: Cabdiraxmaan" maxlength="30">
+  <div class="row"><button class="pri" id="bHost" style="flex:1">Fur fasal cusub (macallin)</button></div>
+  <div class="or">ama ku biir fasal jira</div>
+  <label for="cd">Lambarka fasalka</label>
+  <input id="cd" inputmode="numeric" placeholder="Tusaale: 48213" maxlength="6">
+  <div class="row"><button id="bJoin" style="flex:1">Ku biir fasalka (arday)</button></div>
+  <div id="err"></div>
+</div>
+
+<div id="app" class="hide">
+  <div class="bar">
+    <span class="code">Fasalka: <span id="codeV"></span></span>
+    <button id="bLink">Koobi garee link-ga</button>
+    <button id="bMic">🎙️ Makarafoonka waa dansan yahay</button>
+    <button id="bHand" class="hide">✋ Gacan taag</button>
+    <button id="bLock" class="hide">🔓 Ardaydu way qori karaan</button>
+    <span class="sp"></span>
+    <span id="stat" style="font-size:13px;color:var(--mut)"></span>
+    <button id="bLeave" class="warn">Ka bax</button>
+  </div>
+  <div class="grid">
+    <div>
+      <div id="card"><div class="empty">Halkan waxaa ka muuqan doona casharka uu macallinku doorto.</div></div>
+      <div id="tools">
+        <button class="dot sel" data-c="#111827" style="background:#111827" aria-label="Madow"></button>
+        <button class="dot" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Buluug"></button>
+        <button class="dot" data-c="#dc2626" style="background:#dc2626" aria-label="Casaan"></button>
+        <button class="dot" data-c="#15803d" style="background:#15803d" aria-label="Cagaar"></button>
+        <button class="sz on" data-s="4">Khafiif</button>
+        <button class="sz" data-s="8">Dhexe</button>
+        <button class="sz" data-s="14">Qaro weyn</button>
+        <button id="bEr">🧽 Tirtire</button>
+        <button id="bTx">ت Qoraal</button>
+        <input id="txt" class="ar hide" placeholder="اكتب هنا ثم المس السبورة">
+        <button id="bClr" class="hide">🗑️ Nadiifi sabuuradda</button>
+      </div>
+      <div id="board"><canvas id="cv"></canvas><div id="lockmsg" class="hide">Macallinka ayaa xiray qorista</div></div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Casharrada</h3>
+        <div class="tabs">
+          <button data-tab="xaraf" class="on">Xarfaha</button>
+          <button data-tab="xarakaad">Xarakaadka</button>
+          <button data-tab="qaab">Qaababka</button>
+        </div>
+        <div class="letters" id="letters"></div>
+        <div class="hint" id="lhint"></div>
+      </div>
+      <div class="panel" id="people"><h3>Fasalka ku jira</h3><div id="plist"></div></div>
+      <div class="panel">
+        <h3>Fariimo</h3>
+        <div id="chatlog"></div>
+        <div style="display:flex;gap:6px"><input id="chat" placeholder="Qor fariin..." maxlength="200"><button id="bSend">Dir</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const LETTERS=[
+["ا","ألف","أرنب","🐇"],["ب","باء","بطة","🦆"],["ت","تاء","تفاحة","🍎"],["ث","ثاء","ثعلب","🦊"],
+["ج","جيم","جمل","🐪"],["ح","حاء","حصان","🐎"],["خ","خاء","خروف","🐑"],["د","دال","دب","🐻"],
+["ذ","ذال","ذرة","🌽"],["ر","راء","ريشة","🪶"],["ز","زاي","زرافة","🦒"],["س","سين","سمكة","🐟"],
+["ش","شين","شمس","☀️"],["ص","صاد","صقر","🦅"],["ض","ضاد","ضفدع","🐸"],["ط","طاء","طائرة","✈️"],
+["ظ","ظاء","ظرف","✉️"],["ع","عين","عنب","🍇"],["غ","غين","غيمة","☁️"],["ف","فاء","فيل","🐘"],
+["ق","قاف","قمر","🌙"],["ك","كاف","كتاب","📖"],["ل","لام","ليمون","🍋"],["م","ميم","موز","🍌"],
+["ن","نون","نحلة","🐝"],["ه","هاء","هدية","🎁"],["و","واو","وردة","🌹"],["ي","ياء","يد","✋"]];
+const NOJOIN="ادذرزو";
+const HAR=[["َ","Fatxa"],["ِ","Kasra"],["ُ","Damma"],["ْ","Sukuun"],["ً","Tanwiin fatx"],["ٍ","Tanwiin kasr"],["ٌ","Tanwiin damm"]];
+const TABHINT={xaraf:"Dooro xaraf: waxaa soo baxaya sawirkiisa iyo erayga.",xarakaad:"Dooro xaraf: waxaa soo baxaya xarakaadkiisa.",qaab:"Dooro xaraf: waxaa soo baxaya qaababkiisa bilowga, dhexda iyo dhammaadka."};
+
+const $=id=>document.getElementById(id);
+const S={role:null,name:"",code:"",peer:null,host:null,conns:new Map(),names:{},hands:{},
+  items:[],card:null,lock:false,color:"#111827",size:4,tool:"pen",tab:"xaraf",
+  actx:null,silent:null,mic:null,micOn:false,calls:new Map()};
+const PFX="qiraah-fasal-";
+
+function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2500)}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function clean(s,n){return String(s||"").slice(0,n||60)}
+
+/* ---------- join ---------- */
+const qs=new URLSearchParams(location.search);
+if(qs.get("fasal"))$("cd").value=qs.get("fasal");
+try{$("nm").value=localStorage.getItem("qiraah-name")||""}catch(e){}
+
+function getName(){const n=$("nm").value.trim();if(!n){$("err").textContent="Fadlan qor magacaaga.";return null}try{localStorage.setItem("qiraah-name",n)}catch(e){}return n}
+function initAudio(){if(S.actx)return;S.actx=new (window.AudioContext||window.webkitAudioContext)();S.silent=S.actx.createMediaStreamDestination().stream}
+
+$("bHost").onclick=()=>{const n=getName();if(!n)return;S.name=n;S.role="host";initAudio();startHost()};
+$("bJoin").onclick=()=>{const n=getName();if(!n)return;const c=$("cd").value.trim();if(!/^\d{4,6}$/.test(c)){$("err").textContent="Lambarka fasalka waa inuu ahaadaa 4 ilaa 6 tiro.";return}
+  S.name=n;S.role="student";S.code=c;initAudio();startStudent()};
+
+function startHost(){
+  S.code=String(Math.floor(10000+Math.random()*90000));
+  $("err").textContent="Waa la furayaa...";
+  const p=new Peer(PFX+S.code);S.peer=p;
+  p.on("open",()=>{enterApp()});
+  p.on("error",e=>{if(e.type==="unavailable-id"){p.destroy();startHost()}else{$("err").textContent="Khalad: "+e.type+". Hubi internet-ka."}});
+  p.on("connection",c=>{
+    c.on("open",()=>{S.conns.set(c.peer,c);c.send({t:"state",items:S.items,card:S.card,lock:S.lock});sendPeople()});
+    c.on("data",m=>hostData(m,c));
+    c.on("close",()=>dropPeer(c.peer));
+  });
+  p.on("call",call=>{
+    call.answer(outStream());
+    call.on("stream",s=>playAudio(call.peer,s));
+    call.on("close",()=>stopAudio(call.peer));
+    S.calls.set(call.peer,call);
+  });
+}
+function startStudent(){
+  $("err").textContent="Waa lagu xirayaa...";
+  const p=new Peer();S.peer=p;
+  p.on("open",()=>{
+    const c=p.connect(PFX+S.code,{reliable:true});S.host=c;
+    const to=setTimeout(()=>{$("err").textContent="Fasalkan lama helin. Hubi lambarka, ama macallinka ha furo."},9000);
+    c.on("open",()=>{clearTimeout(to);c.send({t:"hello",name:S.name});enterApp();
+      const call=p.call(PFX+S.code,outStream());S.calls.set("host",call);
+      call.on("stream",s=>playAudio("host",s));
+    });
+    c.on("data",studentData);
+    c.on("close",()=>{toast("Fasalka waa la xiray.");$("stat").textContent="Xiriirka waa go'ay"});
+  });
+  p.on("error",e=>{if(e.type==="peer-unavailable")$("err").textContent="Fasalkan lama helin. Hubi lambarka.";else $("err").textContent="Khalad: "+e.type});
+}
+function enterApp(){
+  $("join").classList.add("hide");$("app").classList.remove("hide");
+  $("codeV").textContent=S.code;
+  const host=S.role==="host";
+  $("bLock").classList.toggle("hide",!host);$("bClr").classList.toggle("hide",!host);$("bHand").classList.toggle("hide",host);
+  S.names[S.peer.id]=S.name+(host?" (macallin)":"");
+  renderLetters();resize();renderPeople();
+  $("stat").textContent=host?"Ardayda u dir link-ga":"Waad ku jirtaa fasalka";
+}
+
+/* ---------- networking ---------- */
+function send(m){if(S.role==="host")bcast(m);else if(S.host&&S.host.open)S.host.send(m)}
+function bcast(m,except){S.conns.forEach((c,id)=>{if(id!==except&&c.open)c.send(m)})}
+const DRAW={seg:1,txt:1};
+function hostData(m,c){
+  if(!m||typeof m!=="object")return;
+  const id=c.peer;
+  if(m.t==="hello"){S.names[id]=clean(m.name,30);sendPeople();toast(S.names[id]+" wuu soo galay");return}
+  if(m.t==="hand"){if(m.v)S.hands[id]=1;else delete S.hands[id];sendPeople();if(m.v)toast("✋ "+(S.names[id]||"Arday")+" gacan ayuu taagay");return}
+  if(m.t==="chat"){const o={t:"chat",from:S.names[id]||"Arday",text:clean(m.text,200)};addChat(o);bcast(o);return}
+  if(DRAW[m.t]){if(S.lock)return;const v=valid(m);if(!v)return;apply(v);bcast(v,id)}
+}
+function studentData(m){
+  if(!m||typeof m!=="object")return;
+  if(m.t==="state"){S.items=Array.isArray(m.items)?m.items.map(valid).filter(Boolean):[];S.lock=!!m.lock;showLock();showCard(m.card);redraw()}
+  else if(DRAW[m.t]||m.t==="clear"){const v=m.t==="clear"?m:valid(m);if(v)apply(v)}
+  else if(m.t==="card")showCard(m.card);
+  else if(m.t==="lock"){S.lock=!!m.v;showLock()}
+  else if(m.t==="people"){S.names={};S.hands={};(m.list||[]).forEach(p=>{S.names[p.id]=clean(p.name,40);if(p.hand)S.hands[p.id]=1});renderPeople()}
+  else if(m.t==="speak")speak(clean(m.text,100));
+  else if(m.t==="chat")addChat(m);
+}
+function valid(m){
+  const n=v=>typeof v==="number"&&isFinite(v);
+  const col=/^#[0-9a-f]{6}$/i;
+  if(m.t==="seg"&&Array.isArray(m.p)&&m.p.length===4&&m.p.every(n)&&n(m.w))return{t:"seg",p:m.p.map(x=>Math.max(-.1,Math.min(1.1,x))),w:Math.min(.05,Math.max(.001,m.w)),c:col.test(m.c)?m.c:"#111827",er:!!m.er};
+  if(m.t==="txt"&&n(m.x)&&n(m.y)&&n(m.s))return{t:"txt",x:m.x,y:m.y,s:Math.min(.2,Math.max(.01,m.s)),c:col.test(m.c)?m.c:"#111827",text:clean(m.text,80)};
+  return null;
+}
+function sendPeople(){
+  const list=[{id:S.peer.id,name:S.name+" (macallin)"}];
+  S.conns.forEach((c,id)=>list.push({id,name:S.names[id]||"Arday",hand:!!S.hands[id]}));
+  S.names={};list.forEach(p=>S.names[p.id]=p.name);
+  renderPeople();bcast({t:"people",list});
+  $("stat").textContent=(list.length-1)+" arday ayaa ku jira";
+}
+function dropPeer(id){S.conns.delete(id);delete S.hands[id];stopAudio(id);const c=S.calls.get(id);if(c)c.close();S.calls.delete(id);sendPeople()}
+function renderPeople(){
+  const el=$("plist");el.textContent="";
+  Object.keys(S.names).forEach(id=>{const d=document.createElement("div");const a=document.createElement("span");a.textContent=S.names[id]+(id===S.peer.id?" (adiga)":"");
+    const b=document.createElement("span");b.textContent=S.hands[id]?"✋":"";d.append(a,b);
+    if(S.role==="host"&&S.hands[id]){d.style.cursor="pointer";d.title="Riix si aad gacanta u dejiso";d.onclick=()=>{delete S.hands[id];const c=S.conns.get(id);if(c)c.send({t:"handdown"});sendPeople()}}
+    el.append(d)});
+}
+
+/* ---------- audio ---------- */
+function outStream(){return S.mic||S.silent}
+function senders(){const out=[];S.calls.forEach(c=>{const pc=c.peerConnection;if(pc)pc.getSenders().forEach(s=>{if(!s.track||s.track.kind==="audio")out.push(s)})});return out}
+$("bMic").onclick=async()=>{
+  if(!S.mic){
+    try{S.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+    catch(e){toast("Makarafoonka lama furi karo. Oggolow browser-ka.");return}
+    const tr=S.mic.getAudioTracks()[0];senders().forEach(s=>s.replaceTrack(tr).catch(()=>{}));S.micOn=true;
+  }else{S.micOn=!S.micOn;S.mic.getAudioTracks().forEach(t=>t.enabled=S.micOn)}
+  if(S.actx&&S.actx.state==="suspended")S.actx.resume();
+  $("bMic").textContent=S.micOn?"🎙️ Makarafoonka waa shidan yahay":"🎙️ Makarafoonka waa dansan yahay";
+  $("bMic").classList.toggle("on",S.micOn);
+};
+function playAudio(id,stream){
+  let a=document.getElementById("au-"+id);
+  if(!a){a=document.createElement("audio");a.id="au-"+id;a.autoplay=true;a.playsInline=true;document.body.append(a)}
+  a.srcObject=stream;
+  a.play().catch(()=>{toast("Riix meel kasta si codka loo maqlo");document.addEventListener("click",()=>a.play(),{once:true})});
+}
+function stopAudio(id){const a=document.getElementById("au-"+id);if(a)a.remove()}
+
+/* ---------- board ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d");
+let W=0,H=0;
+function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;W=cv.width;H=cv.height;redraw()}
+window.addEventListener("resize",resize);
+function drawItem(m){
+  if(m.t==="seg"){ctx.globalCompositeOperation=m.er?"destination-out":"source-over";ctx.strokeStyle=m.c;ctx.lineWidth=m.w*W;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(m.p[0]*W,m.p[1]*H);ctx.lineTo(m.p[2]*W,m.p[3]*H);ctx.stroke();ctx.globalCompositeOperation="source-over"}
+  else if(m.t==="txt"){ctx.globalCompositeOperation="source-over";ctx.fillStyle=m.c;ctx.font=(m.s*W)+'px "Noto Naskh Arabic", serif';ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(m.text,m.x*W,m.y*H)}
+}
+function redraw(){ctx.clearRect(0,0,W,H);S.items.forEach(drawItem)}
+function apply(m){if(m.t==="clear"){S.items=[];redraw();return}S.items.push(m);drawItem(m)}
+if(document.fonts)document.fonts.ready.then(redraw);
+
+function canWrite(){return S.role==="host"||!S.lock}
+let last=null;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+cv.addEventListener("pointerdown",e=>{
+  if(!canWrite()){toast("Macallinka ayaa xiray qorista");return}
+  const p=pos(e);
+  if(S.tool==="text"){const t=$("txt").value.trim();if(!t){toast("Marka hore qor qoraalka");$("txt").focus();return}
+    const m={t:"txt",x:p[0],y:p[1],s:S.size*0.012,c:S.color,text:clean(t,80)};apply(m);send(m);return}
+  cv.setPointerCapture(e.pointerId);last=p;
+  const m={t:"seg",p:[p[0],p[1],p[0]+0.0001,p[1]],w:(S.tool==="er"?S.size*4:S.size)/800,c:S.color,er:S.tool==="er"};apply(m);send(m);
+});
+cv.addEventListener("pointermove",e=>{
+  if(!last)return;const p=pos(e);
+  if(Math.hypot(p[0]-last[0],p[1]-last[1])<0.002)return;
+  const m={t:"seg",p:[last[0],last[1],p[0],p[1]],w:(S.tool==="er"?S.size*4:S.size)/800,c:S.color,er:S.tool==="er"};apply(m);send(m);last=p;
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>cv.addEventListener(ev,()=>last=null));
+
+document.querySelectorAll(".dot").forEach(b=>b.onclick=()=>{document.querySelectorAll(".dot").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");S.color=b.dataset.c;if(S.tool==="er")setTool("pen")});
+document.querySelectorAll(".sz").forEach(b=>b.onclick=()=>{document.querySelectorAll(".sz").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.size=+b.dataset.s});
+function setTool(t){S.tool=S.tool===t?"pen":t;$("bEr").classList.toggle("on",S.tool==="er");$("bTx").classList.toggle("on",S.tool==="text");$("txt").classList.toggle("hide",S.tool!=="text");if(S.tool==="text")$("txt").focus()}
+$("bEr").onclick=()=>setTool("er");
+$("bTx").onclick=()=>setTool("text");
+$("bClr").onclick=()=>{if(!confirm("Ma hubtaa inaad sabuuradda oo dhan nadiifiso?"))return;apply({t:"clear"});bcast({t:"clear"})};
+$("bLock").onclick=()=>{S.lock=!S.lock;showLock();bcast({t:"lock",v:S.lock})};
+function showLock(){
+  if(S.role==="host"){$("bLock").textContent=S.lock?"🔒 Ardaydu ma qori karaan":"🔓 Ardaydu way qori karaan";$("bLock").classList.toggle("on",S.lock)}
+  $("lockmsg").classList.toggle("hide",!(S.lock&&S.role!=="host"));
+}
+
+/* ---------- lessons ---------- */
+function forms(l){const j=!NOJOIN.includes(l);return[[l,"Keli"],[j?l+"ـ":l,"Bilow"],[j?"ـ"+l+"ـ":"ـ"+l,"Dhexe"],["ـ"+l,"Dhammaad"]]}
+function renderLetters(){
+  const el=$("letters");el.textContent="";
+  LETTERS.forEach((L,i)=>{const b=document.createElement("button");b.textContent=L[0];b.onclick=()=>pick(i);el.append(b)});
+  $("lhint").textContent=TABHINT[S.tab]+(S.role==="host"?" Ardayda oo dhan ayaa arkaya.":" Adiga keliya ayaa arkaya.");
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.tab=b.dataset.tab;renderLetters()});
+function pick(i){const card={k:S.tab,i};showCard(card);if(S.role==="host")bcast({t:"card",card})}
+function chip(text,label,say){const c=document.createElement("div");c.className="chip ar";c.textContent=text;if(label){const s=document.createElement("small");s.textContent=label;c.append(s)}c.title="Riix si aad u maqasho";c.onclick=()=>speak(say||text);return c}
+function showCard(card){
+  const el=$("card");el.textContent="";S.card=card||null;
+  if(!card||!LETTERS[card.i]){el.innerHTML='<div class="empty">Halkan waxaa ka muuqan doona casharka uu macallinku doorto.</div>';return}
+  const [l,name,word,pic]=LETTERS[card.i];
+  const top=document.createElement("div");top.className="big";
+  const L=document.createElement("div");L.className="L ar";L.textContent=l;L.style.cursor="pointer";L.onclick=()=>speak(name);
+  top.append(L);
+  if(card.k==="xaraf"){
+    const P=document.createElement("div");P.className="P";P.textContent=pic;
+    const Wd=document.createElement("div");Wd.className="W ar";Wd.textContent=word;Wd.style.cursor="pointer";Wd.onclick=()=>speak(word);
+    top.append(P,Wd);el.append(top);
+    const f=document.createElement("div");f.className="forms";f.append(chip(name,"Magaca xarafka"));el.append(f);
+  }else if(card.k==="xarakaad"){
+    el.append(top);const f=document.createElement("div");f.className="forms";
+    HAR.forEach(h=>f.append(chip(l+h[0],h[1])));el.append(f);
+  }else{
+    el.append(top);const f=document.createElement("div");f.className="forms";
+    forms(l).forEach(x=>f.append(chip(x[0],x[1],name)));el.append(f);
+  }
+  if(S.role==="host"){const b=document.createElement("button");b.textContent="🔊 Ardayda oo dhan u maqashii";b.style.marginTop="8px";
+    b.onclick=()=>{const t=card.k==="xaraf"?name+"، "+word:name;speak(t);bcast({t:"speak",text:t})};el.append(b)}
+}
+let arVoice=null;
+function pickVoice(){const v=speechSynthesis.getVoices();arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t){
+  if(!("speechSynthesis" in window)){toast("Browser-kan codka ma taageero");return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=0.8;if(arVoice)u.voice=arVoice;speechSynthesis.speak(u);
+  if(!arVoice)toast("Qalabkan cod Carabi ah kuma jiro, waxaa laga yaabaa in si khaldan loogu dhawaaqo");
+}
+
+/* ---------- chat, hand, link, leave ---------- */
+function addChat(m){const p=document.createElement("p");const b=document.createElement("b");b.textContent=clean(m.from,40)+": ";const s=document.createElement("span");s.textContent=clean(m.text,200);s.dir="auto";p.append(b,s);$("chatlog").append(p);$("chatlog").scrollTop=1e9}
+function sendChat(){const t=$("chat").value.trim();if(!t)return;$("chat").value="";
+  if(S.role==="host"){const o={t:"chat",from:S.name,text:clean(t,200)};addChat(o);bcast(o)}else send({t:"chat",text:t})}
+$("bSend").onclick=sendChat;$("chat").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
+let hand=false;
+$("bHand").onclick=()=>{hand=!hand;$("bHand").classList.toggle("on",hand);send({t:"hand",v:hand})};
+const _sd=studentData;
+studentData=function(m){if(m&&m.t==="handdown"){hand=false;$("bHand").classList.remove("on");return}_sd(m)};
+$("bLink").onclick=()=>{const u=location.origin+location.pathname+"?fasal="+S.code;
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link-ga waa la koobiyeeyay")).catch(()=>prompt("Koobi garee link-gan:",u))};
+$("bLeave").onclick=()=>{if(!confirm("Ma hubtaa inaad ka baxdo?"))return;try{S.peer.destroy()}catch(e){}if(S.mic)S.mic.getTracks().forEach(t=>t.stop());location.href=location.pathname};
+</script>
+</body>
+</html>
