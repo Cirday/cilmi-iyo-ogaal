@@ -160,10 +160,10 @@ try{$("nm").value=localStorage.getItem("qiraah-name")||""}catch(e){}
 
 function getName(){const n=$("nm").value.trim();if(!n){$("err").textContent="Fadlan qor magacaaga.";return null}try{localStorage.setItem("qiraah-name",n)}catch(e){}return n}
 function initAudio(){if(S.actx)return;S.actx=new (window.AudioContext||window.webkitAudioContext)();S.silent=S.actx.createMediaStreamDestination().stream}
-function saveSess(){try{sessionStorage.setItem("qiraah-sess",JSON.stringify({role:S.role,name:S.name,code:S.code}))}catch(e){}}
-function loadSess(){try{return JSON.parse(sessionStorage.getItem("qiraah-sess")||"null")}catch(e){return null}}
+function saveSess(){try{localStorage.setItem("qiraah-sess",JSON.stringify({role:S.role,name:S.name,code:S.code,ts:Date.now()}))}catch(e){}}
+function loadSess(){try{const o=JSON.parse(localStorage.getItem("qiraah-sess")||"null");if(o&&Date.now()-o.ts<4*3600e3)return o}catch(e){}return null}
 let saveT=null;
-function saveBoard(){if(S.role!=="host")return;clearTimeout(saveT);saveT=setTimeout(()=>{try{sessionStorage.setItem("qiraah-board",JSON.stringify({items:S.items,card:S.card,lock:S.lock}))}catch(e){}},800)}
+function saveBoard(){if(S.role!=="host")return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("qiraah-board",JSON.stringify({items:S.items,card:S.card,lock:S.lock}))}catch(e){}},800)}
 
 $("bHost").onclick=()=>{const n=getName();if(!n)return;S.name=n;S.role="host";initAudio();startHost(null,0)};
 $("bJoin").onclick=()=>{const n=getName();if(!n)return;const c=$("cd").value.trim();if(!/^\d{4,6}$/.test(c)){$("err").textContent="Lambarka fasalka waa inuu ahaadaa 4 ilaa 6 tiro.";return}
@@ -173,10 +173,10 @@ function startHost(code,tries){
   S.code=code||String(Math.floor(10000+Math.random()*90000));
   $("err").textContent=code?"Fasalka dib ayaa loo furayaa...":"Waa la furayaa...";
   const p=new Peer(PFX+S.code);S.peer=p;
-  p.on("open",()=>{enterApp()});
+  p.on("open",()=>{enterApp();$("stat").textContent="Ardayda u dir link-ga";sendPeople()});
   p.on("error",e=>{
     if(e.type==="unavailable-id"){p.destroy();
-      if(code&&tries<15)setTimeout(()=>startHost(code,tries+1),3000);else startHost(null,0)}
+      if(code){$("stat").textContent="Fasalka dib ayaa loo furayaa...";setTimeout(()=>startHost(code,tries+1),2500)}else startHost(null,0)}
     else if(e.type!=="peer-unavailable"){$("err").textContent="Khalad: "+e.type+". Hubi internet-ka."}});
   p.on("disconnected",()=>{if(!S.leaving)setTimeout(()=>{try{p.reconnect()}catch(x){}},2000)});
   p.on("connection",c=>{
@@ -212,6 +212,7 @@ function connectHost(first){
   c.on("data",studentData);
   c.on("close",()=>{if(S.leaving)return;$("stat").textContent="Xiriirka waa go'ay, dib ayaa loogu xirayaa...";retryHost()});
 }
+function myId(){return S.role==="host"?PFX+S.code:(S.peer&&S.peer.id)||"me"}
 function enterApp(){
   saveSess();
   if(S.role==="student")$("stat").textContent="Waad ku jirtaa fasalka";
@@ -220,19 +221,21 @@ function enterApp(){
   $("codeV").textContent=S.code;
   const host=S.role==="host";
   $("bLock").classList.toggle("hide",!host);$("bClr").classList.toggle("hide",!host);$("bHand").classList.toggle("hide",host);
-  S.names[S.peer.id]=S.name+(host?" (macallin)":"");
+  S.names[myId()]=S.name+(host?" (macallin)":"");
   renderLetters();resize();renderPeople();showLock();if(S.card)showCard(S.card);
   if(host)$("stat").textContent="Ardayda u dir link-ga";
 }
-(function resume(){
+setTimeout(function resume(){
   const ss=loadSess();if(!ss||!ss.name||!/^\d{4,6}$/.test(ss.code||""))return;
   if(qs.get("fasal")&&qs.get("fasal")!==ss.code)return;
   S.name=ss.name;S.role=ss.role;initAudio();
   if(ss.role==="host"){
-    try{const b=JSON.parse(sessionStorage.getItem("qiraah-board")||"null");if(b){S.items=(b.items||[]).map(valid).filter(Boolean);S.card=b.card||null;S.lock=!!b.lock}}catch(e){}
-    startHost(ss.code,0);
-  }else{S.code=ss.code;startStudent()}
-})();
+    try{const b=JSON.parse(localStorage.getItem("qiraah-board")||"null");if(b){S.items=(b.items||[]).map(valid).filter(Boolean);S.card=b.card||null;S.lock=!!b.lock}}catch(e){}
+    S.code=ss.code;startHost(ss.code,0);enterApp();$("stat").textContent="Fasalka dib ayaa loo furayaa...";
+  }else{S.code=ss.code;startStudent();enterApp();$("stat").textContent="Dib ayaa laguu xirayaa..."}
+},0);
+
+window.addEventListener("pagehide",()=>{try{S.peer&&S.peer.destroy()}catch(e){}});
 
 /* ---------- networking ---------- */
 function send(m){if(S.role==="host")bcast(m);else if(S.host&&S.host.open)S.host.send(m)}
@@ -264,7 +267,7 @@ function valid(m){
   return null;
 }
 function sendPeople(){
-  const list=[{id:S.peer.id,name:S.name+" (macallin)"}];
+  const list=[{id:myId(),name:S.name+" (macallin)"}];
   S.conns.forEach((c,id)=>list.push({id,name:S.names[id]||"Arday",hand:!!S.hands[id]}));
   S.names={};list.forEach(p=>S.names[p.id]=p.name);
   renderPeople();bcast({t:"people",list});
@@ -273,7 +276,7 @@ function sendPeople(){
 function dropPeer(id){S.conns.delete(id);delete S.hands[id];stopAudio(id);const c=S.calls.get(id);if(c)c.close();S.calls.delete(id);sendPeople()}
 function renderPeople(){
   const el=$("plist");el.textContent="";
-  Object.keys(S.names).forEach(id=>{const d=document.createElement("div");const a=document.createElement("span");a.textContent=S.names[id]+(id===S.peer.id?" (adiga)":"");
+  Object.keys(S.names).forEach(id=>{const d=document.createElement("div");const a=document.createElement("span");a.textContent=S.names[id]+(id===myId()?" (adiga)":"");
     const b=document.createElement("span");b.textContent=S.hands[id]?"✋":"";d.append(a,b);
     if(S.role==="host"&&S.hands[id]){d.style.cursor="pointer";d.title="Riix si aad gacanta u dejiso";d.onclick=()=>{delete S.hands[id];const c=S.conns.get(id);if(c)c.send({t:"handdown"});sendPeople()}}
     el.append(d)});
@@ -396,7 +399,7 @@ const _sd=studentData;
 studentData=function(m){if(m&&m.t==="handdown"){hand=false;$("bHand").classList.remove("on");return}_sd(m)};
 $("bLink").onclick=()=>{const u=location.origin+location.pathname+"?fasal="+S.code;
   (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link-ga waa la koobiyeeyay")).catch(()=>prompt("Koobi garee link-gan:",u))};
-$("bLeave").onclick=()=>{if(!confirm("Ma hubtaa inaad ka baxdo?"))return;S.leaving=true;try{sessionStorage.removeItem("qiraah-sess");sessionStorage.removeItem("qiraah-board")}catch(e){}try{S.peer.destroy()}catch(e){}if(S.mic)S.mic.getTracks().forEach(t=>t.stop());location.href=location.pathname};
+$("bLeave").onclick=()=>{if(!confirm("Ma hubtaa inaad ka baxdo?"))return;S.leaving=true;try{localStorage.removeItem("qiraah-sess");localStorage.removeItem("qiraah-board")}catch(e){}try{S.peer.destroy()}catch(e){}if(S.mic)S.mic.getTracks().forEach(t=>t.stop());location.href=location.pathname};
 </script>
 </body>
 </html>
