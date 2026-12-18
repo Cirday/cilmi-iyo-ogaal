@@ -66,10 +66,13 @@ input{font:inherit;border:1px solid var(--bd);border-radius:10px;padding:10px 12
 <div id="join">
   <h1>Fasalka Akhriska Carabiga</h1>
   <div class="ar t">القراءة المصورة</div>
+  <div id="stuHead" class="hide" style="background:var(--g2);border-radius:10px;padding:10px 12px;font-size:15px;margin-bottom:4px">Waxaa lagugu martiqaaday fasal. Qor magacaaga, kadibna riix <b>Ku biir fasalka</b>.</div>
   <label for="nm">Magacaaga</label>
   <input id="nm" placeholder="Tusaale: Cabdiraxmaan" maxlength="30">
+  <div id="hostPart">
   <div class="row"><button class="pri" id="bHost" style="flex:1">Fur fasal cusub (macallin)</button></div>
   <div class="or">ama ku biir fasal jira</div>
+  </div>
   <label for="cd">Lambarka fasalka</label>
   <input id="cd" inputmode="numeric" placeholder="Tusaale: 48213" maxlength="6">
   <div class="row"><button id="bJoin" style="flex:1">Ku biir fasalka (arday)</button></div>
@@ -152,7 +155,7 @@ function clean(s,n){return String(s||"").slice(0,n||60)}
 
 /* ---------- join ---------- */
 const qs=new URLSearchParams(location.search);
-if(qs.get("fasal"))$("cd").value=qs.get("fasal");
+if(qs.get("fasal")){$("cd").value=qs.get("fasal");$("hostPart").classList.add("hide");$("stuHead").classList.remove("hide");$("bJoin").classList.add("pri");$("bJoin").textContent="Ku biir fasalka";setTimeout(()=>$("nm").focus(),100)}
 try{$("nm").value=localStorage.getItem("qiraah-name")||""}catch(e){}
 
 function getName(){const n=$("nm").value.trim();if(!n){$("err").textContent="Fadlan qor magacaaga.";return null}try{localStorage.setItem("qiraah-name",n)}catch(e){}return n}
