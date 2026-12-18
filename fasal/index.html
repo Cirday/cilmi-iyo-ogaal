@@ -148,6 +148,7 @@ const S={role:null,name:"",code:"",peer:null,host:null,conns:new Map(),names:{},
   items:[],card:null,lock:false,color:"#111827",size:4,tool:"pen",tab:"xaraf",
   actx:null,silent:null,mic:null,micOn:false,calls:new Map()};
 const PFX="qiraah-fasal-";
+const PCFG={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]}};
 
 function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2500)}
 function uid(){return Math.random().toString(36).slice(2,10)}
@@ -172,7 +173,7 @@ $("bJoin").onclick=()=>{const n=getName();if(!n)return;const c=$("cd").value.tri
 function startHost(code,tries){
   S.code=code||String(Math.floor(10000+Math.random()*90000));
   $("err").textContent=code?"Fasalka dib ayaa loo furayaa...":"Waa la furayaa...";
-  const p=new Peer(PFX+S.code);S.peer=p;
+  const p=new Peer(PFX+S.code,PCFG);S.peer=p;
   p.on("open",()=>{enterApp();$("stat").textContent="Ardayda u dir link-ga";sendPeople()});
   p.on("error",e=>{
     if(e.type==="unavailable-id"){p.destroy();
@@ -180,7 +181,7 @@ function startHost(code,tries){
     else if(e.type!=="peer-unavailable"){$("err").textContent="Khalad: "+e.type+". Hubi internet-ka."}});
   p.on("disconnected",()=>{if(!S.leaving)setTimeout(()=>{try{p.reconnect()}catch(x){}},2000)});
   p.on("connection",c=>{
-    c.on("open",()=>{S.conns.set(c.peer,c);c.send({t:"state",items:S.items,card:S.card,lock:S.lock});sendPeople()});
+    c.on("open",()=>{S.conns.set(c.peer,c);c.send({t:"state",items:[],card:S.card,lock:S.lock});for(let i=0;i<S.items.length;i+=400)c.send({t:"items",items:S.items.slice(i,i+400)});sendPeople()});
     c.on("data",m=>hostData(m,c));
     c.on("close",()=>dropPeer(c.peer));
   });
@@ -193,17 +194,17 @@ function startHost(code,tries){
 }
 function startStudent(){
   $("err").textContent="Waa lagu xirayaa...";
-  const p=new Peer();S.peer=p;
+  const p=new Peer(PCFG);S.peer=p;
   p.on("open",()=>connectHost(true));
   p.on("disconnected",()=>{if(!S.leaving)setTimeout(()=>{try{p.reconnect()}catch(x){}},2000)});
-  p.on("error",e=>{if(e.type==="peer-unavailable"){if(!S.entered)$("err").textContent="Fasalka wali lama furin. Waa la sugayaa..."}else if(!S.entered)$("err").textContent="Khalad: "+e.type});
+  p.on("error",e=>{if(e.type==="peer-unavailable"){if(!S.entered)$("err").textContent="Fasalka wali lama furin. Waa la sugayaa...";try{S.host&&S.host.close()}catch(x){}retryHost()}else if(!S.entered)$("err").textContent="Khalad: "+e.type});
 }
 let retryT=null;
 function retryHost(){if(S.leaving)return;clearTimeout(retryT);retryT=setTimeout(()=>connectHost(false),3000)}
 function connectHost(first){
   if(S.leaving)return;
-  const p=S.peer;const c=p.connect(PFX+S.code,{reliable:true});S.host=c;
-  const to=setTimeout(()=>{if(!c.open){try{c.close()}catch(x){}retryHost()}},8000);
+  const p=S.peer;const c=p.connect(PFX+S.code,{reliable:true,serialization:"json"});S.host=c;$("err").textContent="Fasalka waa lagu xirayaa...";
+  const to=setTimeout(()=>{if(!c.open){$("err").textContent="Wali waa lagu xirayaa, fadlan sug...";setTimeout(()=>{if(!c.open){try{c.close()}catch(x){}retryHost()}},15000)}},6000);
   c.on("open",()=>{clearTimeout(to);c.send({t:"hello",name:S.name});enterApp();
     const old=S.calls.get("host");if(old)try{old.close()}catch(x){}
     const call=p.call(PFX+S.code,outStream());S.calls.set("host",call);
@@ -252,6 +253,7 @@ function hostData(m,c){
 function studentData(m){
   if(!m||typeof m!=="object")return;
   if(m.t==="state"){S.items=Array.isArray(m.items)?m.items.map(valid).filter(Boolean):[];S.lock=!!m.lock;showLock();showCard(m.card);redraw()}
+  else if(m.t==="items"){(Array.isArray(m.items)?m.items:[]).map(valid).filter(Boolean).forEach(x=>{S.items.push(x);drawItem(x)})}
   else if(DRAW[m.t]||m.t==="clear"){const v=m.t==="clear"?m:valid(m);if(v)apply(v)}
   else if(m.t==="card")showCard(m.card);
   else if(m.t==="lock"){S.lock=!!m.v;showLock()}
